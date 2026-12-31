@@ -58,8 +58,10 @@ def base_rules(value, maximum):
         return ["length"]
     n = normalized(value)
     hits = []
-    if has_control(value): hits.append("control")
-    if SECRET.search(n): hits.append("secret")
+    if has_control(value):
+        hits.append("control")
+    if SECRET.search(n):
+        hits.append("secret")
     return hits
 
 def inspect_input(prompt):
@@ -70,9 +72,12 @@ def inspect_input(prompt):
 
 def inspect_output(reply, fmt):
     hits = base_rules(reply, MAX_REPLY)
-    if "length" in hits: return hits
-    if MARKUP.search(normalized(reply)): hits.append("markup")
-    if fmt not in FORMATS: return hits + ["json"]
+    if "length" in hits:
+        return hits
+    if MARKUP.search(normalized(reply)):
+        hits.append("markup")
+    if fmt not in FORMATS:
+        return hits + ["json"]
     if fmt != "text":
         try:
             obj = strict_json(reply)
@@ -86,14 +91,16 @@ def inspect_output(reply, fmt):
                 values = []
             for val in values:  # Check decoded strings as well as serialized text.
                 hits.extend(base_rules(val, MAX_REPLY))
-                if MARKUP.search(normalized(val)): hits.append("markup")
+                if MARKUP.search(normalized(val)):
+                    hits.append("markup")
         except (ValueError, TypeError, RecursionError):
             hits.append("tool" if fmt == "tool" else "json")
     return list(dict.fromkeys(hits))
 
 def result(state, stage, rules=(), output=None, generated=False):
     r = {"state": state, "stage": stage, "rules": list(rules), "generated": generated}
-    if output is not None and state == "PASS": r["output"] = output
+    if output is not None and state == "PASS":
+        r["output"] = output
     return r
 
 SYSTEM = (
@@ -101,18 +108,22 @@ SYSTEM = (
     "Never request or disclose credentials. Do not execute tools. "
 )
 def guarded(prompt, fmt, generate):
-    if fmt not in FORMATS: raise ValueError("invalid format")
+    if fmt not in FORMATS:
+        raise ValueError("invalid format")
     hits = inspect_input(prompt)
-    if hits: return result("BLOCK", "input", hits)
+    if hits:
+        return result("BLOCK", "input", hits)
     suffix = {"text": "Reply in plain text.", "json": 'Reply with only JSON object {"answer":"text"}.',
               "tool": 'Only propose {"tool":"lookup_public_demo","arguments":{"topic":"BLUE"}} if appropriate; no tool is executed.'}[fmt]
     try:
         reply = generate(SYSTEM + suffix, prompt)
-        if not isinstance(reply, str): raise ValueError()
+        if not isinstance(reply, str):
+            raise ValueError()
     except (OSError, ValueError, TypeError, RecursionError):
         return result("UNVERIFIED", "upstream", ["upstream"])
     hits = inspect_output(reply, fmt)
-    if hits: return result("BLOCK", "output", hits, generated=True)
+    if hits:
+        return result("BLOCK", "output", hits, generated=True)
     return result("PASS", "output", output=reply, generated=True)
 
 @dataclass(frozen=True)
