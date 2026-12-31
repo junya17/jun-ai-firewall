@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "jun-ai-firewall"
+version = "0.1.0"
+description = "Local experimental AI input/output policy guard"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+[project.scripts]
+jun-ai-firewall = "jun_ai_firewall.__main__:main"
+[tool.setuptools.package-data]
+jun_ai_firewall = ["static/*"]
+[tool.setuptools.packages.find]
+include = ["jun_ai_firewall*"]

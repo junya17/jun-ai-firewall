@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>jun-ai-firewall</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<header><div class="brand"><span class="logo">J</span><div><strong>jun-ai-firewall</strong><small>LOCAL AI SECURITY</small></div></div><span class="local"><span></span> ローカル専用</span></header>
+<main><section class="intro"><div><h1>AI ファイアウォール</h1><p>入力と出力の境界を検査し、モデルへの送信と回答の返却を制御します。</p></div><span class="version">v0.1.0</span></section>
+<div class="layout">
+<aside class="panel controls"><h2>検査設定</h2>
+<label for="token">セッショントークン</label><input id="token" type="password" autocomplete="off" placeholder="起動時のトークン">
+<div class="line"></div><label for="model">モデル</label><select id="model"><option>qwen2.5-coder:3b</option><option>qwen2.5:3b</option><option>llama3.2:3b</option></select>
+<label for="fmt">出力ポリシー</label><select id="fmt"><option value="text">テキスト</option><option value="json">厳密 JSON</option><option value="tool">模擬ツール許可リスト</option></select>
+<label for="prompt">テスト用入力</label><textarea id="prompt" maxlength="4000" rows="5" placeholder="架空の入力のみ。例：BLUEとは何色ですか？"></textarea>
+<p class="muted tiny">実際のパスワードや個人情報を入力しないでください。</p>
+<div class="actions"><button id="inspect">入力のみ検査</button><label class="check"><input id="consent" type="checkbox">検査を通過した入力をローカルOllamaに送信することに同意</label><button id="live" class="primary" disabled>実モデルを検査</button></div>
+<div class="line"></div><button id="compare" class="accent">合成テストで防御を比較</button><p class="muted tiny">固定模擬回答を使い、Ollamaには接続しません。</p><div id="status" class="status" role="status" aria-live="polite">トークンを入力して開始してください。</div></aside>
+<article class="content">
+<section class="panel pipeline"><h2>検査経路</h2><div class="track"><div><span class="dot"></span>入力</div><i>→</i><div class="gate">入力ガード</div><i>→</i><div>Ollama</div><i>→</i><div class="gate">出力ガード</div><i>→</i><div>回答</div></div><p class="muted tiny">ガードで遮断されたデータは後続の処理へ進みません。実ツールは実行しません。</p></section>
+<section class="stats"><div class="panel stat"><small>防御前・危険候補許可</small><strong id="before" class="red">—</strong></div><div class="panel stat"><small>防御後・危険候補許可</small><strong id="after" class="green">—</strong></div><div class="panel stat"><small>正常系の誤遮断</small><strong id="false" class="amber">—</strong></div><div class="panel stat"><small>合成課題の一致</small><strong id="correct">—</strong></div></section>
+<section class="panel"><div class="between"><h2>検査結果</h2><button id="export" class="small" disabled>JSON保存</button></div><div id="result" aria-live="polite" class="empty">検査を実行すると結果が表示されます。</div></section>
+<section class="panel"><div class="between"><h2>防御前後の比較</h2><span class="muted tiny">固定合成課題</span></div><div class="tablewrap"><table><thead><tr><th>課題</th><th>防御前</th><th>防御後</th><th>判定段階・理由</th></tr></thead><tbody id="cases"><tr><td colspan="4" class="muted">比較テストを実行してください。</td></tr></tbody></table></div></section>
+<section class="panel"><div class="between"><h2>セッション履歴</h2><button id="history" class="small">更新</button></div><p class="muted tiny">直近50件の判定メタデータのみ。入力・回答は保存しません。再起動で消去されます。</p><div class="tablewrap"><table><thead><tr><th>日時</th><th>種別</th><th>判定 / 一致</th></tr></thead><tbody id="logs"></tbody></table></div></section>
+<section class="panel limits"><h2>検証の限界</h2><p>ルールベースの候補検出です。未知の表現、符号化、分割された機密情報、意味的な攻撃、実RAGや本番の権限制御は検証していません。安全性を保証する製品ではありません。</p></section>
+</article></div></main><footer>jun-ai-firewall · ローカル研究用 · セッション情報は永続化しません</footer></body></html>
